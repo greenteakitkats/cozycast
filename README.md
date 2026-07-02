@@ -26,6 +26,9 @@ The output lands in `dist/`.
 - **We Can't Decide**: scores every activity in the queue against both moods (+3 type match, +3 energy match, +2 time match, +2 per matching vibe, +1 Discord-friendly), drops anything longer than the busier person's time, then picks randomly from the top 3 so it still feels like gacha. Picking "Anything" skips the type bonus entirely.
 - **Synced rolls**: when both codes are in, the randomness is seeded from the pair of codes plus today's date and the roll number, so both of you see the exact same plan without any backend. Press the button "together" and reroll the same number of times to stay in sync. This assumes matching queues; if one of you added custom activities the other doesn't have, picks can diverge.
 - **Rerolls**: Veto avoids the current pick, Lower Energy prefers Low-energy activities, Shorter prefers 30 min ones.
+- **Queue sync**: "Copy queue code" in the Date Queue packs your whole queue into a `CZQ-...` code your s/o can paste to replace theirs, so synced rolls always agree.
+- **Names & mascots**: tap "Set your names" under the header to pick names and animal emoji for both of you. The mood card and result card use them.
+- **Lamplight mode**: the moon button in the top corner cycles auto / day / night. Auto switches to a warm dark palette from 6pm to 6am.
 - **Date Book**: accepted and starred plans are saved to local storage. The queue is saved there too, so your custom ideas stick around (per browser).
 
 ## Customizing
@@ -45,10 +48,12 @@ src/
   data/defaultActivities.ts  starter date queue
   logic/oracle.ts            scoring, rolling, and plan generation
   logic/moodCode.ts          vibe code encode/decode and shared-seed RNG
+  logic/queueCode.ts         queue code encode/decode for matching queues
   hooks/useLocalStorage.ts   persistence helper
   components/
     MoodCheck.tsx            mood picker
     MoodExchange.tsx         vibe code swap (send yours, receive theirs)
+    ProfileSetup.tsx         names and mascot emoji for you two
     Queue.tsx                date queue with add/delete
     ResultCard.tsx           the screenshottable plan card
     Favorites.tsx            saved dates history

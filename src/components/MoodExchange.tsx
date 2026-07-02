@@ -5,6 +5,7 @@ import { Mood } from '../types';
 interface MoodExchangeProps {
   myCode: string;
   partnerMood: Mood | null;
+  partnerLabel?: string;
   onReceive: (code: string) => boolean;
   onClearPartner: () => void;
   onToast: (message: string) => void;
@@ -13,10 +14,12 @@ interface MoodExchangeProps {
 export default function MoodExchange({
   myCode,
   partnerMood,
+  partnerLabel,
   onReceive,
   onClearPartner,
   onToast,
 }: MoodExchangeProps) {
+  const partner = partnerLabel || 'your s/o';
   const [draft, setDraft] = useState('');
   const shareLink = `${window.location.origin}${window.location.pathname}?s=${myCode}`;
 
@@ -43,7 +46,7 @@ export default function MoodExchange({
     <section className="card exchange-card">
       <h2>📮 The Vibe Exchange</h2>
       <p className="exchange-blurb">
-        Pick your mood above, send your code to your s/o, and paste theirs here. Once both vibes
+        Pick your mood above, send your code to {partner}, and paste theirs here. Once both vibes
         are in, the oracle deals you both the exact same plan.
       </p>
       <div className="exchange-grid">
@@ -68,7 +71,7 @@ export default function MoodExchange({
           </div>
         </div>
         <div className="exchange-half">
-          <h3>Their vibe</h3>
+          <h3>{partnerLabel ? `${partnerLabel}'s vibe` : 'Their vibe'}</h3>
           {partnerMood ? (
             <div className="partner-status">
               <p className="partner-creature">💞 {vibeCreature(partnerMood.vibe)} detected!</p>

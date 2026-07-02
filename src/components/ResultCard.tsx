@@ -2,6 +2,7 @@ import { DatePlan } from '../types';
 
 interface ResultCardProps {
   plan: DatePlan;
+  coupleLine?: string;
   onAccept: () => void;
   onReroll: () => void;
   onLowerEnergy: () => void;
@@ -11,6 +12,7 @@ interface ResultCardProps {
 
 export default function ResultCard({
   plan,
+  coupleLine,
   onAccept,
   onReroll,
   onLowerEnergy,
@@ -20,6 +22,7 @@ export default function ResultCard({
   return (
     <div className="card result-card">
       <p className="result-kicker">✨ The Cozy Oracle has spoken ✨</p>
+      {coupleLine && <p className="couple-names">A date for {coupleLine} 💘</p>}
       <h2 className="result-title">{plan.title}</h2>
       <p className="couple-vibe">
         Tonight's couple vibe: <strong>{plan.coupleVibe}</strong>

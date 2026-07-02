@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Favorites from './components/Favorites';
 import MoodCheck from './components/MoodCheck';
 import MoodExchange from './components/MoodExchange';
+import ProfileSetup, { DEFAULT_PROFILE, Profile } from './components/ProfileSetup';
 import Queue from './components/Queue';
 import ResultCard from './components/ResultCard';
 import { DEFAULT_ACTIVITIES } from './data/defaultActivities';
@@ -17,10 +18,26 @@ const DEFAULT_MOOD: Mood = {
   activityType: 'Anything',
 };
 
+type ThemePref = 'auto' | 'day' | 'night';
+
+const THEME_ICONS: Record<ThemePref, string> = { auto: '🌗', day: '☀️', night: '🌙' };
+const THEME_TOASTS: Record<ThemePref, string> = {
+  auto: 'Theme follows the clock now 🌗',
+  day: 'Daylight mode ☀️',
+  night: 'Lamplight mode 🌙',
+};
+
+function isNightNow() {
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 6;
+}
+
 export default function App() {
   const [queue, setQueue] = useLocalStorage<Activity[]>('cozycast-queue', DEFAULT_ACTIVITIES);
   const [favorites, setFavorites] = useLocalStorage<DatePlan[]>('cozycast-favorites', []);
   const [myMood, setMyMood] = useLocalStorage<Mood>('cozycast-my-mood', DEFAULT_MOOD);
+  const [profile, setProfile] = useLocalStorage<Profile>('cozycast-profile', DEFAULT_PROFILE);
+  const [themePref, setThemePref] = useLocalStorage<ThemePref>('cozycast-theme', 'auto');
   const [partnerCode, setPartnerCode] = useState<string | null>(null);
   const [plan, setPlan] = useState<DatePlan | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -30,6 +47,17 @@ export default function App() {
 
   const myCode = encodeMood(myMood);
   const partnerMood = useMemo(() => (partnerCode ? decodeMood(partnerCode) : null), [partnerCode]);
+
+  const night = themePref === 'night' || (themePref === 'auto' && isNightNow());
+  useEffect(() => {
+    document.documentElement.dataset.theme = night ? 'night' : 'day';
+  }, [night]);
+
+  function cycleTheme() {
+    const next: ThemePref = themePref === 'auto' ? 'night' : themePref === 'night' ? 'day' : 'auto';
+    setThemePref(next);
+    setToast(THEME_TOASTS[next]);
+  }
 
   function receivePartnerCode(raw: string): boolean {
     const mood = decodeMood(raw);
@@ -93,23 +121,39 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={cycleTheme}
+          aria-label={`Theme: ${themePref}`}
+          title={`Theme: ${themePref}`}
+        >
+          {THEME_ICONS[themePref]}
+        </button>
         <div className="mascot">🔮</div>
         <h1>CozyCast</h1>
         <p className="subtitle">A cozy date night decider for when we can't choose.</p>
         <p className="tagline">No more decision paralysis. The oracle handles it now.</p>
+        <ProfileSetup profile={profile} onChange={setProfile} />
       </header>
 
       <section className="mood-section">
         <h2 className="section-title">🌙 Mood Check</h2>
         <p className="section-blurb">Each of you fills this out on your own device.</p>
         <div className="mood-single">
-          <MoodCheck personLabel="Your vibe tonight" emoji="🫶" mood={myMood} onChange={setMyMood} />
+          <MoodCheck
+            personLabel={profile.name ? `${profile.name}'s vibe tonight` : 'Your vibe tonight'}
+            emoji={profile.emoji}
+            mood={myMood}
+            onChange={setMyMood}
+          />
         </div>
       </section>
 
       <MoodExchange
         myCode={myCode}
         partnerMood={partnerMood}
+        partnerLabel={profile.partnerName || undefined}
         onReceive={receivePartnerCode}
         onClearPartner={() => setPartnerCode(null)}
         onToast={setToast}
@@ -141,6 +185,11 @@ export default function App() {
         {!thinking && plan && (
           <ResultCard
             plan={plan}
+            coupleLine={
+              profile.name && profile.partnerName
+                ? `${profile.emoji} ${profile.name} & ${profile.partnerEmoji} ${profile.partnerName}`
+                : undefined
+            }
             onAccept={() => savePlan('accepted')}
             onReroll={() => roll({ excludeTitle: plan.activity.title })}
             onLowerEnergy={() => roll({ excludeTitle: plan.activity.title, preferEnergy: 'Low' })}
@@ -154,6 +203,8 @@ export default function App() {
         queue={queue}
         onAdd={(activity) => setQueue((q) => [...q, activity])}
         onDelete={(id) => setQueue((q) => q.filter((a) => a.id !== id))}
+        onReplaceAll={setQueue}
+        onToast={setToast}
       />
 
       <Favorites
