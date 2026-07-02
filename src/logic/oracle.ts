@@ -1,10 +1,12 @@
-import { Activity, DatePlan, Energy, Mood, PlanStep, TimeSlot, TIMES } from '../types';
+import { Activity, DatePlan, Energy, Mood, PlanStep, TimeSlot, TIMES, Vibe } from '../types';
 
 export interface RollOptions {
-  excludeId?: string;
+  excludeTitle?: string;
   preferEnergy?: Energy;
   preferTime?: TimeSlot;
 }
+
+type Rng = () => number;
 
 const RULES = [
   'One veto allowed, but the second roll is legally binding.',
@@ -40,7 +42,7 @@ const TITLE_TEMPLATES = [
   (a: Activity) => `${a.title}, But Make It a Date`,
 ];
 
-const VIBE_CREATURES: Record<string, string> = {
+const VIBE_CREATURES: Record<Vibe, string> = {
   Cozy: 'Sleepy Gremlin',
   Funny: 'Giggle Goblin',
   Competitive: 'Feral Competitor',
@@ -49,8 +51,12 @@ const VIBE_CREATURES: Record<string, string> = {
   'New Adventure': 'Curious Cat',
 };
 
-function pickRandom<T>(items: T[]): T {
-  return items[Math.floor(Math.random() * items.length)];
+export function vibeCreature(vibe: Vibe): string {
+  return VIBE_CREATURES[vibe] ?? 'Cozy Cryptid';
+}
+
+function pickRandom<T>(items: T[], rng: Rng): T {
+  return items[Math.floor(rng() * items.length)];
 }
 
 export function scoreActivity(activity: Activity, moods: Mood[]): number {
@@ -68,11 +74,18 @@ export function scoreActivity(activity: Activity, moods: Mood[]): number {
 /**
  * Filter, score, and pick from the top 3 so it still feels like gacha.
  * Filters relax automatically whenever they would leave the pool empty.
+ * Exclusion and identity are by title so synced devices agree even though
+ * custom activities get different local ids.
  */
-export function rollActivity(queue: Activity[], moods: Mood[], opts: RollOptions = {}): Activity | null {
+export function rollActivity(
+  queue: Activity[],
+  moods: Mood[],
+  opts: RollOptions = {},
+  rng: Rng = Math.random,
+): Activity | null {
   if (queue.length === 0) return null;
 
-  let pool = queue.filter((a) => a.id !== opts.excludeId);
+  let pool = queue.filter((a) => a.title !== opts.excludeTitle);
   if (pool.length === 0) pool = queue;
 
   // Hard mismatch: an activity that needs more time than the busier person has.
@@ -94,7 +107,7 @@ export function rollActivity(queue: Activity[], moods: Mood[], opts: RollOptions
     .sort((a, b) => b.score - a.score);
 
   const topThree = scored.slice(0, 3);
-  return pickRandom(topThree).activity;
+  return pickRandom(topThree, rng).activity;
 }
 
 function buildStructure(activity: Activity): PlanStep[] {
@@ -121,20 +134,22 @@ function buildStructure(activity: Activity): PlanStep[] {
 }
 
 function coupleVibe(moods: Mood[]): string {
-  const [a, b] = moods.map((m) => VIBE_CREATURES[m.vibe] ?? 'Cozy Cryptid');
+  const creatures = moods.map((m) => vibeCreature(m.vibe));
+  if (creatures.length === 1) return `One ${creatures[0]} (solo roll)`;
+  const [a, b] = creatures;
   if (a === b) return `Two ${a}s`;
   return `One ${a}, One ${b}`;
 }
 
-export function buildPlan(activity: Activity, moods: Mood[]): DatePlan {
+export function buildPlan(activity: Activity, moods: Mood[], rng: Rng = Math.random): DatePlan {
   return {
     id: crypto.randomUUID(),
-    title: pickRandom(TITLE_TEMPLATES)(activity),
+    title: pickRandom(TITLE_TEMPLATES, rng)(activity),
     coupleVibe: coupleVibe(moods),
     activity,
     structure: buildStructure(activity),
-    rule: pickRandom(RULES),
-    snack: pickRandom(SNACKS),
-    discordTip: pickRandom(DISCORD_TIPS),
+    rule: pickRandom(RULES, rng),
+    snack: pickRandom(SNACKS, rng),
+    discordTip: pickRandom(DISCORD_TIPS, rng),
   };
 }

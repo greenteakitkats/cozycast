@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Favorites from './components/Favorites';
 import MoodCheck from './components/MoodCheck';
+import MoodExchange from './components/MoodExchange';
 import Queue from './components/Queue';
 import ResultCard from './components/ResultCard';
 import { DEFAULT_ACTIVITIES } from './data/defaultActivities';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { decodeMood, encodeMood, mulberry32, sharedSeed } from './logic/moodCode';
 import { RollOptions, buildPlan, rollActivity } from './logic/oracle';
 import { Activity, DatePlan, Mood } from './types';
 
@@ -18,12 +20,36 @@ const DEFAULT_MOOD: Mood = {
 export default function App() {
   const [queue, setQueue] = useLocalStorage<Activity[]>('cozycast-queue', DEFAULT_ACTIVITIES);
   const [favorites, setFavorites] = useLocalStorage<DatePlan[]>('cozycast-favorites', []);
-  const [moodA, setMoodA] = useState<Mood>(DEFAULT_MOOD);
-  const [moodB, setMoodB] = useState<Mood>(DEFAULT_MOOD);
+  const [myMood, setMyMood] = useLocalStorage<Mood>('cozycast-my-mood', DEFAULT_MOOD);
+  const [partnerCode, setPartnerCode] = useState<string | null>(null);
   const [plan, setPlan] = useState<DatePlan | null>(null);
   const [thinking, setThinking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [rollCount, setRollCount] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
+
+  const myCode = encodeMood(myMood);
+  const partnerMood = useMemo(() => (partnerCode ? decodeMood(partnerCode) : null), [partnerCode]);
+
+  function receivePartnerCode(raw: string): boolean {
+    const mood = decodeMood(raw);
+    if (!mood) return false;
+    setPartnerCode(encodeMood(mood));
+    setRollCount(0);
+    setToast('Their vibe fluttered in 💌');
+    return true;
+  }
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get('s');
+    if (param) {
+      if (!receivePartnerCode(param)) {
+        setToast('That invite link looked smudged 😵‍💫 Ask them to resend it?');
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -36,10 +62,20 @@ export default function App() {
       setToast('The queue is empty! Add some date ideas first 🥺');
       return;
     }
+    const moods = partnerMood ? [myMood, partnerMood] : [myMood];
+    // When synced, both devices derive the same seed from the pair of codes,
+    // today's UTC date, and how many rolls deep they are, so both see one plan.
+    const rng =
+      partnerMood && partnerCode
+        ? mulberry32(
+            sharedSeed(myCode, partnerCode, `${new Date().toISOString().slice(0, 10)}|${rollCount}`),
+          )
+        : Math.random;
+    setRollCount((c) => c + 1);
     setThinking(true);
     setTimeout(() => {
-      const activity = rollActivity(queue, [moodA, moodB], opts);
-      if (activity) setPlan(buildPlan(activity, [moodA, moodB]));
+      const activity = rollActivity(queue, moods, opts, rng);
+      if (activity) setPlan(buildPlan(activity, moods, rng));
       setThinking(false);
       requestAnimationFrame(() =>
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
@@ -65,11 +101,19 @@ export default function App() {
 
       <section className="mood-section">
         <h2 className="section-title">🌙 Mood Check</h2>
-        <div className="mood-grid">
-          <MoodCheck personLabel="Person 1" emoji="🐻" mood={moodA} onChange={setMoodA} />
-          <MoodCheck personLabel="Person 2" emoji="🐰" mood={moodB} onChange={setMoodB} />
+        <p className="section-blurb">Each of you fills this out on your own device.</p>
+        <div className="mood-single">
+          <MoodCheck personLabel="Your vibe tonight" emoji="🫶" mood={myMood} onChange={setMyMood} />
         </div>
       </section>
+
+      <MoodExchange
+        myCode={myCode}
+        partnerMood={partnerMood}
+        onReceive={receivePartnerCode}
+        onClearPartner={() => setPartnerCode(null)}
+        onToast={setToast}
+      />
 
       <div className="decide-wrap">
         <button
@@ -80,7 +124,11 @@ export default function App() {
         >
           {thinking ? 'The Cozy Oracle is thinking…' : "We Can't Decide"}
         </button>
-        <p className="decide-hint">Roll the date gacha 🎰</p>
+        <p className="decide-hint">
+          {partnerMood
+            ? '💞 Both vibes are in! Roll together, see the same plan on both screens.'
+            : 'Roll the date gacha 🎰 (solo for now, waiting on their vibe code)'}
+        </p>
       </div>
 
       <div ref={resultRef} className="result-anchor">
@@ -94,9 +142,9 @@ export default function App() {
           <ResultCard
             plan={plan}
             onAccept={() => savePlan('accepted')}
-            onReroll={() => roll({ excludeId: plan.activity.id })}
-            onLowerEnergy={() => roll({ excludeId: plan.activity.id, preferEnergy: 'Low' })}
-            onShorter={() => roll({ excludeId: plan.activity.id, preferTime: '30 min' })}
+            onReroll={() => roll({ excludeTitle: plan.activity.title })}
+            onLowerEnergy={() => roll({ excludeTitle: plan.activity.title, preferEnergy: 'Low' })}
+            onShorter={() => roll({ excludeTitle: plan.activity.title, preferTime: '30 min' })}
             onSave={() => savePlan('saved')}
           />
         )}
