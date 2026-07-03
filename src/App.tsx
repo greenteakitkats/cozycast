@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Favorites from './components/Favorites';
+import HeaderScene from './components/HeaderScene';
 import MoodCheck from './components/MoodCheck';
 import MoodExchange from './components/MoodExchange';
 import ProfileSetup, { DEFAULT_PROFILE, Profile } from './components/ProfileSetup';
@@ -20,18 +21,12 @@ const DEFAULT_MOOD: Mood = {
 
 type ThemePref = 'auto' | 'day' | 'night';
 
-function isNightNow() {
-  const hour = new Date().getHours();
-  const sysDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-  return sysDark || hour >= 18 || hour < 6;
-}
-
 export default function App() {
   const [queue, setQueue] = useLocalStorage<Activity[]>('cozycast-queue', DEFAULT_ACTIVITIES);
   const [favorites, setFavorites] = useLocalStorage<DatePlan[]>('cozycast-favorites', []);
   const [myMood, setMyMood] = useLocalStorage<Mood>('cozycast-my-mood', DEFAULT_MOOD);
   const [profile, setProfile] = useLocalStorage<Profile>('cozycast-profile', DEFAULT_PROFILE);
-  const [themePref, setThemePref] = useLocalStorage<ThemePref>('cozycast-theme', 'auto');
+  const [, setThemePref] = useLocalStorage<ThemePref>('cozycast-theme', 'auto');
   const [partnerCode, setPartnerCode] = useState<string | null>(null);
   const [plan, setPlan] = useState<DatePlan | null>(null);
   const [thinking, setThinking] = useState(false);
@@ -46,14 +41,18 @@ export default function App() {
     [partnerCode],
   );
 
-  const night = themePref === 'night' || (themePref === 'auto' && isNightNow());
-  useEffect(() => {
-    document.documentElement.dataset.theme = night ? 'night' : 'day';
-  }, [night]);
+  // The inline script in index.html sets data-theme before React loads; the DOM
+  // attribute is the single source of truth and the toggle flips it directly.
+  const [night, setNight] = useState(() => document.documentElement.dataset.theme === 'night');
 
   function toggleTheme() {
-    setThemePref(night ? 'day' : 'night');
-    setToast(night ? 'Daylight mode ☀️' : 'Lamplight mode 🌙');
+    // Read the live DOM attribute, not the React closure, so the toggle can never
+    // get stuck on a stale value (which is what made earlier versions "not flip").
+    const next = document.documentElement.dataset.theme !== 'night';
+    document.documentElement.dataset.theme = next ? 'night' : 'day';
+    setNight(next);
+    setThemePref(next ? 'night' : 'day');
+    setToast(next ? 'Lamplight mode 🌙' : 'Daylight mode ☀️');
   }
 
   function receivePartnerCode(raw: string): boolean {
@@ -127,8 +126,8 @@ export default function App() {
         >
           {night ? '🌙' : '☀️'}
         </button>
-        <div className="mascot">🔮</div>
-        <h1>CozyCast</h1>
+        <HeaderScene />
+        <h1>The Cozy Oracle</h1>
         <p className="subtitle">A cozy date night decider for when we can't choose.</p>
         <p className="tagline">No more decision paralysis. The oracle handles it now.</p>
         <ProfileSetup profile={profile} onChange={setProfile} />
@@ -226,7 +225,7 @@ export default function App() {
 
       <footer className="footer">
         Made with 💗 for long-distance date nights everywhere. ·{' '}
-        <a href="https://github.com/greenteakitkats/cozycast" target="_blank" rel="noreferrer">
+        <a href="https://github.com/greenteakitkats/cozy-oracle" target="_blank" rel="noreferrer">
           GitHub
         </a>
       </footer>

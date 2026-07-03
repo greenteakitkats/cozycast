@@ -1,8 +1,8 @@
-# CozyCast 🔮
+# The Cozy Oracle 🔮
 
 A cozy date night decider for long-distance couples who can't choose. Each of you picks your mood on your own device, you swap short vibe codes over Discord, and the Cozy Oracle deals the exact same date plan to both screens. No accounts, no backend, no data leaving your browsers.
 
-Try it: https://greenteakitkats.github.io/cozycast/
+Try it: https://greenteakitkats.github.io/cozy-oracle/
 
 ## Running it
 
@@ -36,7 +36,7 @@ The output lands in `dist/`.
 
 ## Customizing
 
-- **Default activities**: edit `src/data/defaultActivities.ts`. Note: the queue is cached in local storage after first load, so clear the `cozycast-queue` key (or use the in-app delete/add) to see changes to defaults.
+- **Default activities**: edit `src/data/defaultActivities.ts`. Note: the queue is cached in local storage after first load, so use the in-app "Restore default ideas" button (or clear the `cozycast-*` keys) to see changes to defaults.
 - **Rules, snacks, Discord tips, date titles, couple vibe creatures**: all live in `src/logic/oracle.ts` as simple string arrays. Add your own inside jokes here, this is the fun part.
 - **Labels and mascots**: the mood card label and emoji are set in `src/App.tsx`. Swap in your names and favorite emoji.
 - **Colors**: the whole palette is CSS variables at the top of `src/styles.css`.
@@ -54,6 +54,7 @@ src/
   logic/queueCode.ts         queue code encode/decode for matching queues
   hooks/useLocalStorage.ts   persistence helper
   components/
+    HeaderScene.tsx          illustrated two-friends-and-fairy-lights hero
     MoodCheck.tsx            mood picker
     MoodExchange.tsx         vibe code swap (send yours, receive theirs)
     ProfileSetup.tsx         names and mascot emoji for you two

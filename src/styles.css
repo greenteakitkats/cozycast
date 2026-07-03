@@ -18,6 +18,8 @@
   --result-bg: linear-gradient(160deg, #fff7ef 0%, #fdeae4 55%, #f9e0e6 100%);
   --result-border: #f3cdd6;
   --toast-ink: #fff8f2;
+  --hill1: #dce8cf;
+  --hill2: #f6dfc0;
   color-scheme: light;
 }
 
@@ -41,6 +43,8 @@
   --result-bg: linear-gradient(160deg, #3a2d37 0%, #43303a 55%, #47313f 100%);
   --result-border: #5e4351;
   --toast-ink: #2c2028;
+  --hill1: #3a4834;
+  --hill2: #4c3a44;
   color-scheme: dark;
 }
 
@@ -59,17 +63,6 @@ body {
   background: linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%) no-repeat var(--bg-accent);
   color: var(--ink);
   line-height: 1.5;
-  transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-/* Smoothly cross-fade the themed surfaces when the lamplight toggle flips. */
-.card,
-.chip,
-.text-input,
-.exchange-half,
-.vibe-code,
-.how-step {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .app {
@@ -148,9 +141,31 @@ body {
   font-size: 1rem;
 }
 
-.mascot {
-  font-size: 3rem;
-  animation: float 3.5s ease-in-out infinite;
+.header-scene {
+  display: block;
+  width: min(360px, 82vw);
+  height: auto;
+  margin: 0 auto 4px;
+  animation: float 4.5s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.twinkle {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  from { opacity: 0.2; }
+  to { opacity: 0.45; }
+}
+
+.bulb-glow {
+  opacity: 0.3;
+  animation: glow-pulse 2.8s ease-in-out infinite alternate;
 }
 
 @keyframes float {
