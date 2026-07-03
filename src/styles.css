@@ -18,6 +18,7 @@
   --result-bg: linear-gradient(160deg, #fff7ef 0%, #fdeae4 55%, #f9e0e6 100%);
   --result-border: #f3cdd6;
   --toast-ink: #fff8f2;
+  color-scheme: light;
 }
 
 /* Lamplight mode: warm plum dark palette for late-night calls */
@@ -40,6 +41,7 @@
   --result-bg: linear-gradient(160deg, #3a2d37 0%, #43303a 55%, #47313f 100%);
   --result-border: #5e4351;
   --toast-ink: #2c2028;
+  color-scheme: dark;
 }
 
 * {
@@ -176,6 +178,39 @@ body {
   margin: -8px 0 14px;
   font-size: 0.9rem;
   color: var(--ink-soft);
+}
+
+/* How it works */
+.how-steps {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.how-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.how-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--rose);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 /* Cards */
@@ -710,6 +745,11 @@ body {
   text-align: center;
   font-size: 0.85rem;
   color: var(--ink-soft);
+}
+
+.footer a {
+  color: var(--rose-deep);
+  font-weight: 600;
 }
 
 /* Responsive */

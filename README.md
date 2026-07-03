@@ -1,6 +1,8 @@
 # CozyCast 🔮
 
-A cozy date night decider for when we can't choose. Pick your moods, hit the big button, and let the Cozy Oracle roll a complete date plan for your next Discord hangout.
+A cozy date night decider for long-distance couples who can't choose. Each of you picks your mood on your own device, you swap short vibe codes over Discord, and the Cozy Oracle deals the exact same date plan to both screens. No accounts, no backend, no data leaving your browsers.
+
+Try it: https://greenteakitkats.github.io/cozycast/
 
 ## Running it
 
@@ -22,13 +24,13 @@ The output lands in `dist/`.
 ## How it works
 
 - **Mood Check**: each person picks energy, vibe, time available, and activity type on their own device.
-- **The Vibe Exchange**: your mood becomes a short code (like `COZY-2K`). Send it to your s/o over Discord, either as the code or as an invite link, and paste theirs in. Once both vibes are in, the app confirms it.
+- **The Vibe Exchange**: your mood becomes a short code (like `COZY-2K-9F3`). Send it to your s/o over Discord, either as the code or as an invite link, and paste theirs in. Once both vibes are in, the app confirms it. The last part of the code is a random per-device tag that rotates daily, so every couple's rolls are unique to them.
 - **We Can't Decide**: scores every activity in the queue against both moods (+3 type match, +3 energy match, +2 time match, +2 per matching vibe, +1 Discord-friendly), drops anything longer than the busier person's time, then picks randomly from the top 3 so it still feels like gacha. Picking "Anything" skips the type bonus entirely.
 - **Synced rolls**: when both codes are in, the randomness is seeded from the pair of codes plus today's date and the roll number, so both of you see the exact same plan without any backend. Press the button "together" and reroll the same number of times to stay in sync. This assumes matching queues; if one of you added custom activities the other doesn't have, picks can diverge.
 - **Rerolls**: Veto avoids the current pick, Lower Energy prefers Low-energy activities, Shorter prefers 30 min ones.
 - **Queue sync**: "Copy queue code" in the Date Queue packs your whole queue into a `CZQ-...` code your s/o can paste to replace theirs, so synced rolls always agree.
 - **Names & mascots**: tap "Set your names" under the header to pick names and animal emoji for both of you. The mood card and result card use them.
-- **Lamplight mode**: the moon button in the top corner cycles auto / day / night. Auto switches to a warm dark palette from 6pm to 6am.
+- **Lamplight mode**: the sun/moon button toggles a warm dark palette. Until you touch it, the app follows your system dark-mode setting and switches to lamplight from 6pm to 6am. Applied before first paint, so no flash.
 - **Date Book**: accepted and starred plans are saved to local storage. The queue is saved there too, so your custom ideas stick around (per browser).
 
 ## Customizing

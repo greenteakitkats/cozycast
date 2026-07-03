@@ -7,7 +7,7 @@ import Queue from './components/Queue';
 import ResultCard from './components/ResultCard';
 import { DEFAULT_ACTIVITIES } from './data/defaultActivities';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { decodeMood, encodeMood, mulberry32, sharedSeed } from './logic/moodCode';
+import { decodeMood, encodeMood, getDeviceNonce, mulberry32, sharedSeed } from './logic/moodCode';
 import { RollOptions, buildPlan, rollActivity } from './logic/oracle';
 import { Activity, DatePlan, Mood } from './types';
 
@@ -20,16 +20,10 @@ const DEFAULT_MOOD: Mood = {
 
 type ThemePref = 'auto' | 'day' | 'night';
 
-const THEME_ICONS: Record<ThemePref, string> = { auto: '🌗', day: '☀️', night: '🌙' };
-const THEME_TOASTS: Record<ThemePref, string> = {
-  auto: 'Theme follows the clock now 🌗',
-  day: 'Daylight mode ☀️',
-  night: 'Lamplight mode 🌙',
-};
-
 function isNightNow() {
   const hour = new Date().getHours();
-  return hour >= 18 || hour < 6;
+  const sysDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  return sysDark || hour >= 18 || hour < 6;
 }
 
 export default function App() {
@@ -45,24 +39,27 @@ export default function App() {
   const [rollCount, setRollCount] = useState(0);
   const resultRef = useRef<HTMLDivElement>(null);
 
-  const myCode = encodeMood(myMood);
-  const partnerMood = useMemo(() => (partnerCode ? decodeMood(partnerCode) : null), [partnerCode]);
+  const [deviceNonce] = useState(getDeviceNonce);
+  const myCode = encodeMood(myMood, deviceNonce);
+  const partnerMood = useMemo(
+    () => (partnerCode ? decodeMood(partnerCode)?.mood ?? null : null),
+    [partnerCode],
+  );
 
   const night = themePref === 'night' || (themePref === 'auto' && isNightNow());
   useEffect(() => {
     document.documentElement.dataset.theme = night ? 'night' : 'day';
   }, [night]);
 
-  function cycleTheme() {
-    const next: ThemePref = themePref === 'auto' ? 'night' : themePref === 'night' ? 'day' : 'auto';
-    setThemePref(next);
-    setToast(THEME_TOASTS[next]);
+  function toggleTheme() {
+    setThemePref(night ? 'day' : 'night');
+    setToast(night ? 'Daylight mode ☀️' : 'Lamplight mode 🌙');
   }
 
   function receivePartnerCode(raw: string): boolean {
-    const mood = decodeMood(raw);
-    if (!mood) return false;
-    setPartnerCode(encodeMood(mood));
+    const decoded = decodeMood(raw);
+    if (!decoded) return false;
+    setPartnerCode(encodeMood(decoded.mood, decoded.nonce));
     setRollCount(0);
     setToast('Their vibe fluttered in 💌');
     return true;
@@ -124,11 +121,11 @@ export default function App() {
         <button
           type="button"
           className="theme-toggle"
-          onClick={cycleTheme}
-          aria-label={`Theme: ${themePref}`}
-          title={`Theme: ${themePref}`}
+          onClick={toggleTheme}
+          aria-label={night ? 'Switch to daylight mode' : 'Switch to lamplight mode'}
+          title={night ? 'Switch to daylight mode' : 'Switch to lamplight mode'}
         >
-          {THEME_ICONS[themePref]}
+          {night ? '🌙' : '☀️'}
         </button>
         <div className="mascot">🔮</div>
         <h1>CozyCast</h1>
@@ -136,6 +133,18 @@ export default function App() {
         <p className="tagline">No more decision paralysis. The oracle handles it now.</p>
         <ProfileSetup profile={profile} onChange={setProfile} />
       </header>
+
+      <div className="how-steps">
+        <div className="how-step">
+          <span className="how-num">1</span> Pick your vibe 🌙
+        </div>
+        <div className="how-step">
+          <span className="how-num">2</span> Swap codes with your s/o 📮
+        </div>
+        <div className="how-step">
+          <span className="how-num">3</span> Roll. Same plan, both screens 🎲
+        </div>
+      </div>
 
       <section className="mood-section">
         <h2 className="section-title">🌙 Mood Check</h2>
@@ -212,7 +221,12 @@ export default function App() {
         onDelete={(id) => setFavorites((favs) => favs.filter((f) => f.id !== id))}
       />
 
-      <footer className="footer">Made with 💗 for our date nights.</footer>
+      <footer className="footer">
+        Made with 💗 for long-distance date nights everywhere. ·{' '}
+        <a href="https://github.com/greenteakitkats/cozycast" target="_blank" rel="noreferrer">
+          GitHub
+        </a>
+      </footer>
 
       {toast && <div className="toast">{toast}</div>}
     </div>

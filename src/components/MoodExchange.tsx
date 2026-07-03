@@ -88,7 +88,7 @@ export default function MoodExchange({
               <form className="code-input-row" onSubmit={handleReceive}>
                 <input
                   className="text-input code-input"
-                  placeholder="COZY-··"
+                  placeholder="COZY-··-···"
                   aria-label="Your s/o's vibe code"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
@@ -97,7 +97,7 @@ export default function MoodExchange({
                   Receive
                 </button>
               </form>
-              <p className="exchange-hint">Waiting for their code… it looks like COZY-2K</p>
+              <p className="exchange-hint">Waiting for their code… it looks like COZY-2K-9F3</p>
             </div>
           )}
         </div>

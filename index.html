@@ -4,12 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CozyCast 🔮 date night decider</title>
+    <meta
+      name="description"
+      content="A cozy date night decider for long-distance couples. Swap vibe codes over Discord, roll the date gacha, and get the same plan on both screens."
+    />
+    <meta property="og:title" content="CozyCast 🔮" />
+    <meta
+      property="og:description"
+      content="A cozy date night decider for long-distance couples. No more decision paralysis, the oracle handles it now."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#fdf4ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#261d24" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔮</text></svg>"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Apply the theme before first paint so night mode never flashes cream.
+      (function () {
+        try {
+          var pref = JSON.parse(localStorage.getItem('cozycast-theme') || '"auto"');
+          var hour = new Date().getHours();
+          var sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var night = pref === 'night' || (pref === 'auto' && (sysDark || hour >= 18 || hour < 6));
+          document.documentElement.dataset.theme = night ? 'night' : 'day';
+        } catch (e) {
+          /* default styling applies */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
