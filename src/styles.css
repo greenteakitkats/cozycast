@@ -59,6 +59,17 @@ body {
   background: linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%) no-repeat var(--bg-accent);
   color: var(--ink);
   line-height: 1.5;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Smoothly cross-fade the themed surfaces when the lamplight toggle flips. */
+.card,
+.chip,
+.text-input,
+.exchange-half,
+.vibe-code,
+.how-step {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
 .app {
@@ -676,6 +687,24 @@ body {
   flex-direction: column;
   gap: 10px;
   text-align: center;
+}
+
+.btn-link {
+  align-self: center;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: color 0.15s ease;
+}
+
+.btn-link:hover {
+  color: var(--rose-deep);
 }
 
 .queue-emoji {

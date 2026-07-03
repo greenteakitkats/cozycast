@@ -24,6 +24,7 @@ interface QueueProps {
   onAdd: (activity: Activity) => void;
   onDelete: (id: string) => void;
   onReplaceAll: (activities: Activity[]) => void;
+  onRestoreDefaults: () => void;
   onToast: (message: string) => void;
 }
 
@@ -37,11 +38,27 @@ const EMPTY_FORM = {
   discordFriendly: true,
 };
 
-export default function Queue({ queue, onAdd, onDelete, onReplaceAll, onToast }: QueueProps) {
+export default function Queue({
+  queue,
+  onAdd,
+  onDelete,
+  onReplaceAll,
+  onRestoreDefaults,
+  onToast,
+}: QueueProps) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [showImport, setShowImport] = useState(false);
   const [importDraft, setImportDraft] = useState('');
+
+  function handleRestore() {
+    const ok = window.confirm(
+      'Replace your current queue with the latest built-in date ideas? Your custom ideas will be removed.',
+    );
+    if (!ok) return;
+    onRestoreDefaults();
+    onToast('Fresh batch of date ideas loaded ✨');
+  }
 
   async function copyQueueCode() {
     try {
@@ -222,6 +239,9 @@ export default function Queue({ queue, onAdd, onDelete, onReplaceAll, onToast }:
         <p className="exchange-hint">
           Match queues with your s/o so synced rolls land on the same idea.
         </p>
+        <button type="button" className="btn-link" onClick={handleRestore}>
+          ↺ Restore default ideas
+        </button>
       </div>
     </section>
   );

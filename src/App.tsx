@@ -213,6 +213,9 @@ export default function App() {
         onAdd={(activity) => setQueue((q) => [...q, activity])}
         onDelete={(id) => setQueue((q) => q.filter((a) => a.id !== id))}
         onReplaceAll={setQueue}
+        onRestoreDefaults={() =>
+          setQueue(DEFAULT_ACTIVITIES.map((a) => ({ ...a, id: crypto.randomUUID() })))
+        }
         onToast={setToast}
       />
 
