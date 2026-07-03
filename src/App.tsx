@@ -203,6 +203,7 @@ export default function App() {
             onLowerEnergy={() => roll({ excludeTitle: plan.activity.title, preferEnergy: 'Low' })}
             onShorter={() => roll({ excludeTitle: plan.activity.title, preferTime: '30 min' })}
             onSave={() => savePlan('saved')}
+            onToast={setToast}
           />
         )}
       </div>

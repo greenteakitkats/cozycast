@@ -19,7 +19,7 @@ export default function MoodExchange({
   onClearPartner,
   onToast,
 }: MoodExchangeProps) {
-  const partner = partnerLabel || 'your s/o';
+  const partner = partnerLabel || 'your partner';
   const [draft, setDraft] = useState('');
   const shareLink = `${window.location.origin}${window.location.pathname}?s=${myCode}`;
 
@@ -28,7 +28,7 @@ export default function MoodExchange({
       await navigator.clipboard.writeText(text);
       onToast(message);
     } catch {
-      onToast('Copy failed. Select the code and copy it manually 🥲');
+      onToast('Copy failed. Select it and copy manually 🥲');
     }
   }
 
@@ -38,40 +38,40 @@ export default function MoodExchange({
     if (onReceive(draft)) {
       setDraft('');
     } else {
-      onToast('That code confused the oracle 😵‍💫 Double-check it?');
+      onToast("That code didn't look right 😵‍💫 Give it another try?");
     }
   }
 
   return (
     <section className="card exchange-card">
-      <h2>📮 The Vibe Exchange</h2>
+      <h2>📮 Swap Vibes</h2>
       <p className="exchange-blurb">
-        Pick your mood above, send your code to {partner}, and paste theirs here. Once both vibes
-        are in, the oracle deals you both the exact same plan.
+        Send your code to {partner}, and paste the one they send you. When both are in, you'll roll
+        the same plan on both screens.
       </p>
       <div className="exchange-grid">
         <div className="exchange-half">
-          <h3>Your vibe code</h3>
+          <h3>Your code</h3>
           <div className="vibe-code">{myCode}</div>
           <div className="exchange-buttons">
             <button
               type="button"
               className="btn btn-soft"
-              onClick={() => copy(myCode, 'Code copied! Send it to your s/o 💘')}
+              onClick={() => copy(myCode, 'Code copied 💌')}
             >
               Copy code
             </button>
             <button
               type="button"
               className="btn btn-soft"
-              onClick={() => copy(shareLink, 'Link copied! Send it to your s/o 💘')}
+              onClick={() => copy(shareLink, 'Link copied 💌')}
             >
-              Copy invite link
+              Copy link
             </button>
           </div>
         </div>
         <div className="exchange-half">
-          <h3>{partnerLabel ? `${partnerLabel}'s vibe` : 'Their vibe'}</h3>
+          <h3>{partnerLabel ? `${partnerLabel}'s code` : 'Their code'}</h3>
           {partnerMood ? (
             <div className="partner-status">
               <p className="partner-creature">💞 {vibeCreature(partnerMood.vibe)} detected!</p>
@@ -80,25 +80,22 @@ export default function MoodExchange({
                 {partnerMood.activityType}
               </p>
               <button type="button" className="btn btn-soft" onClick={onClearPartner}>
-                Clear their vibe
+                Clear
               </button>
             </div>
           ) : (
-            <div className="partner-waiting">
-              <form className="code-input-row" onSubmit={handleReceive}>
-                <input
-                  className="text-input code-input"
-                  placeholder="COZY-··-···"
-                  aria-label="Your s/o's vibe code"
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                />
-                <button type="submit" className="btn btn-soft">
-                  Receive
-                </button>
-              </form>
-              <p className="exchange-hint">Waiting for their code… it looks like COZY-2K-9F3</p>
-            </div>
+            <form className="code-input-row" onSubmit={handleReceive}>
+              <input
+                className="text-input code-input"
+                placeholder="Paste their code"
+                aria-label={`${partner}'s code`}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+              <button type="submit" className="btn btn-soft">
+                Add
+              </button>
+            </form>
           )}
         </div>
       </div>
